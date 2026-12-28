@@ -1,0 +1,375 @@
+/* ============================================================================
+   MAPAS DE TERRITÓRIO — folha de estilo
+   ============================================================================
+   Organização do arquivo:
+     1. Reset básico (margens, fonte, box-sizing)
+     2. Corpo da página e cabeçalho
+     3. Barra de cobertura
+     4. Barra de filtros (com adaptação para celular)
+     5. Área do mapa
+     6. Painel lateral de edição da quadra
+     7. Caixa de resumo da visão geral
+   ============================================================================ */
+
+
+/* ============================================================================
+   1. RESET BÁSICO
+   ============================================================================ */
+/* O seletor universal (*) aplica estas regras em TODOS os elementos.
+   - box-sizing: border-box => padding/bordas entram na conta da largura
+     (sem isso as caixas "estouram" a tela do celular).
+   - margin/padding 0 => tira os espaços padrão do navegador. */
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Fundo geral da página (cinza claro). */
+body {
+  background: #f0f2f5;
+}
+
+
+/* ============================================================================
+   2. CABEÇALHO
+   ============================================================================ */
+header {
+  background: #2c3e50;
+  /* azul escuro */
+  color: #fff;
+  padding: 10px 14px;
+}
+
+.cabecalho-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+header h1 {
+  font-size: 20px;
+}
+
+/* Selo que mostra a origem dos dados e o horário da última atualização. */
+.sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: bold;
+  background: rgba(255, 255, 255, .12);
+  color: #ecf0f1;
+  white-space: nowrap;
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #95a5a6;
+  flex: none;
+}
+
+.sync-online { background: rgba(46, 204, 113, .18); color: #d5f5e3; }
+.sync-online .sync-dot { background: #2ecc71; box-shadow: 0 0 0 3px rgba(46, 204, 113, .25); }
+.sync-offline { background: rgba(231, 76, 60, .2); color: #fadbd8; }
+.sync-offline .sync-dot { background: #e74c3c; }
+.sync-local { background: rgba(241, 196, 15, .18); color: #fcf3cf; }
+.sync-local .sync-dot { background: #f1c40f; }
+.sync-connecting .sync-dot { background: #3498db; animation: pulsar 1s infinite; }
+
+@keyframes pulsar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .3; }
+}
+
+
+/* ============================================================================
+   3. BARRA DE COBERTURA
+   ============================================================================ */
+/* Faixa com o texto "% de cobertura" e a barra de progresso. */
+.progresso {
+  background: #34495e;
+  padding: 12px 16px;
+  color: #ecf0f1;
+}
+
+/* Trilho da barra (a parte cinza de trás). */
+.barra {
+  background: #7f8c8d;
+  border-radius: 10px;
+  /* cantos arredondados */
+  height: 20px;
+  overflow: hidden;
+  /* esconde a parte verde que passa da borda */
+  margin-top: 8px;
+}
+
+/* Parte verde que preenche conforme a cobertura.
+   A largura (width) é alterada por script.js via estilo inline. */
+.barra-fill {
+  background: #2ecc71;
+  height: 100%;
+  width: 0%;
+  transition: width .3s;
+  /* animação suave ao mudar a largura */
+}
+
+
+/* ============================================================================
+   4. BARRA DE FILTROS
+   ============================================================================ */
+/* display:flex coloca os campos lado a lado.
+   flex-wrap:wrap permite quebrar linha quando não cabe (celular). */
+.filtros {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #fff;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Estilo comum das caixas de texto e listas suspensas. */
+.filtros input,
+.filtros select {
+  padding: 7px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 13px;
+  min-width: 0;
+  /* permite encolher abaixo do conteúdo */
+}
+
+/* Seletor de território: largura fixa e pequena. */
+#selTerritorio {
+  flex: 0 1 110px;
+  max-width: 130px;
+}
+
+/* Campo de busca: cresce ocupando o espaço livre. */
+#busca {
+  flex: 1 1 120px;
+}
+
+/* Filtro de status: divide o espaço com a busca. */
+#filtroStatus {
+  flex: 1 1 120px;
+}
+
+/* Botão de reset (vermelho). */
+#btnResetar {
+  flex: 0 1 auto;
+  white-space: nowrap;
+  /* texto em uma linha só */
+  background: #e74c3c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* --- Adaptação para telas pequenas (celular) ---
+   @media só aplica as regras abaixo quando a tela for menor que 600px. */
+@media (max-width: 600px) {
+  .filtros {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  /* Deixa tudo menor para sobrar espaço para o mapa. */
+  .filtros input,
+  .filtros select,
+  #btnResetar {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  #selTerritorio {
+    flex: 1 1 80px;
+    max-width: 100px;
+  }
+
+  #busca,
+  #filtroStatus {
+    flex: 1 1 100px;
+  }
+
+  /* Botão de reset ocupa a linha inteira (mais fácil de tocar). */
+  #btnResetar {
+    flex: 1 1 100%;
+  }
+
+  /* O mapa ganha um pouco menos de altura porque a barra de filtros ocupa 2 linhas. */
+  #mapa {
+    height: calc(100vh - 270px);
+  }
+}
+
+
+/* ============================================================================
+   5. ÁREA DO MAPA
+   ============================================================================ */
+/* O mapa ocupa o resto da altura da tela (100vh = altura da janela).
+   O "-190px" desconta o cabeçalho + barra de cobertura + filtros. */
+#mapa {
+  height: calc(100vh - 218px);
+  min-height: 360px;
+  position: relative;
+  /* necessário para o Leaflet posicionar os controles */
+}
+
+/* Rodapé com a explicação da fonte de dados ativa. */
+#appFooter {
+  background: #2c3e50;
+  color: #bdc3c7;
+  padding: 6px 14px;
+  font-size: 11px;
+  text-align: center;
+}
+
+#appFooter strong {
+  color: #ecf0f1;
+}
+
+/* Remove o contorno de foco dos polígonos (o Leaflet cria SVGs focáveis). */
+.leaflet-interactive:focus {
+  outline: none !important;
+}
+
+path.leaflet-interactive {
+  outline: none !important;
+}
+
+
+/* ============================================================================
+   6. PAINEL LATERAL DE EDIÇÃO DA QUADRA
+   ============================================================================ */
+/* position:fixed deixa o painel "flutuando" sobre o mapa, sempre à direita.
+   z-index alto para ficar acima do mapa e da caixa de resumo. */
+#painel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 300px;
+  max-width: 85vw;
+  /* no celular nunca passa de 85% da largura */
+  background: #fff;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, .3);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1000;
+}
+
+/* Classe "oculto" = esconde o painel (adicionada pelo JavaScript). */
+#painel.oculto {
+  display: none;
+}
+
+/* Campos do formulário do painel. */
+#painel input,
+#painel select,
+#painel textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin-top: 4px;
+}
+
+/* Caixa de observações (mais alta). */
+#painel textarea {
+  height: 80px;
+}
+
+/* Botões do painel (Salvar / Fechar). */
+#painel button {
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #2980b9;
+  color: #fff;
+  cursor: pointer;
+}
+
+
+/* ============================================================================
+   7. CAIXA DE RESUMO DA VISÃO GERAL
+   ============================================================================ */
+/* Fica sobre o mapa, no canto superior esquerdo. */
+#resumo {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 300px;
+  max-width: 80vw;
+  max-height: 75vh;
+  /* não passa da altura da tela */
+  overflow: auto;
+  /* rola internamente se tiver muitos territórios */
+  background: rgba(255, 255, 255, .96);
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .3);
+  padding: 14px;
+  z-index: 900;
+}
+
+/* Escondida enquanto não estiver na visão geral. */
+#resumo.oculto {
+  display: none;
+}
+
+/* Título da caixa. */
+#resumo h3 {
+  font-size: 15px;
+  margin-bottom: 10px;
+  color: #2c3e50;
+}
+
+/* Cada bloco de um território dentro do resumo. */
+#resumo .item {
+  border-top: 1px solid #eee;
+  padding: 8px 0;
+}
+
+/* Linha: nome do território à esquerda, "visitadas/total — %" à direita. */
+#resumo .item .linha {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #2c3e50;
+  margin-bottom: 4px;
+  cursor: pointer;
+  /* indica que é clicável */
+}
+
+/* Nome do território em azul (destaca). */
+#resumo .item .linha strong {
+  color: #2980b9;
+}
+
+/* Mini barra de progresso de cada território. */
+#resumo .mini {
+  background: #ddd;
+  border-radius: 6px;
+  height: 8px;
+  overflow: hidden;
+}
+
+/* Parte verde dessa mini barra (a largura vem do JavaScript). */
+#resumo .mini span {
+  display: block;
+  height: 100%;
+  background: #2ecc71;
+}

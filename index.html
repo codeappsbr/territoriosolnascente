@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <!--
+    ============================================================
+    MAPAS DE TERRITÓRIO — estrutura da página
+    ============================================================
+    index.html  -> elementos da tela (cabeçalho, filtros, painel)
+    style.css   -> cores, tamanhos e posicionamento
+    dados.js    -> a geometria das quadras (vem dos arquivos KML)
+    app.js      -> lógica, persistência e sincronização em tempo real
+
+    A sincronização usa o mesmo esquema do sistema de sucateamento:
+    Firestore primeiro, servidor Python/SQLite depois e,
+    por fim, o armazenamento local do navegador.
+    ============================================================
+  -->
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapas Território</title>
+
+  <!-- Leaflet (biblioteca do mapa) + nossos estilos -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- ============ CABEÇALHO ============ -->
+  <header>
+    <div class="cabecalho-titulo">
+      <h1>🗺️ Mapas de Território</h1>
+      <!-- Selo mostra qual fonte de dados está ativa e quando houve a última atualização -->
+      <div class="sync-status sync-connecting" id="syncStatus" title="Conectando...">
+        <span class="sync-dot"></span>
+        <span id="syncLabel">Conectando...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ BARRA DE COBERTURA ============ -->
+  <div class="progresso">
+    <strong id="textoProgresso">0% de cobertura</strong>
+    <div class="barra">
+      <div class="barra-fill" id="barraFill"></div>
+    </div>
+  </div>
+
+  <!-- ============ BARRA DE FILTROS ============ -->
+  <div class="filtros">
+    <select id="selTerritorio" aria-label="Território"></select>
+
+    <input type="text" id="busca" placeholder="🔎 Pesquisar quadra..." aria-label="Pesquisar quadra">
+
+    <select id="filtroStatus" aria-label="Filtrar por status">
+      <option value="todos">Todos os status</option>
+      <option value="pendente">🟢 Pendente</option>
+      <option value="andamento">🟡 Em andamento</option>
+      <option value="visitada">🔵 Concluída</option>
+      <option value="revisitar">🔴 Revisitar</option>
+    </select>
+
+    <button id="btnResetar">🔄 Resetar tudo</button>
+  </div>
+
+  <!-- ============ MAPA ============ -->
+  <div id="mapa"></div>
+
+  <!-- ============ RODAPÉ ============ -->
+  <footer id="appFooter">
+    Conectando aos dados...
+  </footer>
+
+  <!-- ============ VISÃO GERAL (ADM) ============ -->
+  <div id="resumo" class="oculto"></div>
+
+  <!-- ============ PAINEL DE EDIÇÃO DE UMA QUADRA ============ -->
+  <div id="painel" class="oculto">
+    <h2 id="painelTitulo"></h2>
+
+    <label>Status:
+      <select id="status">
+        <option value="pendente">🟢 Pendente</option>
+        <option value="andamento">🟡 Em andamento</option>
+        <option value="visitada">🔵 Concluída</option>
+        <option value="revisitar">🔴 Revisitar</option>
+      </select>
+    </label>
+
+    <label>👤 Responsável: <input type="text" id="responsavel"></label>
+    <label>📅 Data da visita: <input type="date" id="data"></label>
+    <label>📝 Observações: <textarea id="obs"></textarea></label>
+
+    <button onclick="salvarQuadra()">💾 Salvar</button>
+    <button onclick="fecharPainel()">Fechar</button>
+  </div>
+
+  <!-- Ordem: config, Leaflet, quadras e lógica -->
+  <script src="firebase-config.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="dados.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
